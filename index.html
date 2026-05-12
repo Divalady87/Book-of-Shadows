@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book of Shadows</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f00;
+    --parchment: #f2e8d0;
+    --parchment-dark: #e0d0a8;
+    --parchment-mid: #ead9b5;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --crimson: #6b0f1a;
+    --deep-purple: #2d1b4e;
+    --shadow: rgba(26,15,0,0.35);
+    --spine: #3a1a00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0d0d;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, #0a1a0a 0%, transparent 60%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+    font-family: 'IM Fell English', serif;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,200,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 5%, rgba(255,255,200,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 20%, rgba(255,255,200,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 8%, rgba(255,255,200,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 12%, rgba(255,255,200,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 80%, rgba(255,255,200,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 75%, rgba(255,255,200,0.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 55% 90%, rgba(255,255,200,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 60%, rgba(255,255,200,0.5) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  h1.title {
+    font-family: 'UnifrakturMaguntia', cursive;
+    color: var(--gold);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    text-shadow: 0 0 20px rgba(184,134,11,0.6), 0 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  /* Book container */
+  .book-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    perspective: 1500px;
+  }
+
+  .book {
+    display: flex;
+    width: 100%;
+    min-height: 700px;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow:
+      -8px 0 20px rgba(0,0,0,0.8),
+      0 20px 60px rgba(0,0,0,0.7),
+      inset 0 0 80px rgba(0,0,0,0.1);
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(-3deg);
+    transition: transform 0.3s ease;
+  }
+
+  .book:hover { transform: rotateY(0deg); }
+
+  /* Spine */
+  .spine {
+    width: 32px;
+    min-height: 100%;
+    background: linear-gradient(to right, #1a0800, #3a1a00, #2a1000, #1a0800);
+    border-radius: 4px 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset -4px 0 10px rgba(0,0,0,0.5), inset 2px 0 6px rgba(255,200,50,0.05);
+    position: relative;
+  }
+
+  .spine::before, .spine::after {
+    content: '';
+    position: absolute;
+    left: 4px; right: 4px;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+  .spine::before { top: 30px; }
+  .spine::after { bottom: 30px; }
+
+  .spine-text {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    color: var(--gold);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 3px;
+    opacity: 0.7;
+    transform: rotate(180deg);
+  }
+
+  /* Pages */
+  .pages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--parchment);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, var(--parchment) 0%, var(--parchment-mid) 50%, var(--parchment) 100%);
+    border-radius: 0 12px 12px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Page lines */
+  .pages::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 31px,
+      rgba(139,90,43,0.12) 31px,
+      rgba(139,90,43,0.12) 32px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Left margin red line */
+  .pages::after {
+    content: '';
+    position: absolute;
+    left: 70px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(139,0,0,0.2);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Header */
+  .page-header {
+    background: linear-gradient(to bottom, rgba(26,15,0,0.08), transparent);
+    border-bottom: 2px solid rgba(184,134,11,0.4);
+    padding: 12px 80px 10px 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+  }
+
+  .page-header-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    color: var(--crimson);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .page-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+  }
+
+  /* Navigation tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: rgba(26,15,0,0.06);
+    border-bottom: 2px solid rgba(184,134,11,0.3);
+    overflow-x: auto;
+    position: relative;
+    z-index: 10;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 10px 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    color: var(--ink);
+    opacity: 0.5;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tab:hover { opacity: 0.8; background: rgba(184,134,11,0.08); }
+
+  .tab.active {
+    opacity: 1;
+    color: var(--crimson);
+    border-bottom-color: var(--crimson);
+    background: rgba(107,15,26,0.06);
+  }
+
+  .tab-icon { font-size: 0.9rem; }
+
+  /* Content area */
+  .content {
+    flex: 1;
+    padding: 24px 80px 24px 80px;
+    position: relative;
+    z-index: 5;
+    overflow-y: auto;
+    max-height: 570px;
+  }
+
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-track { background: rgba(184,134,11,0.1); }
+  .content::-webkit-scrollbar-thumb { background: rgba(184,134,11,0.4); border-radius: 3px; }
+
+  /* Section heading */
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.4rem;
+    color: var(--crimson);
+    text-align: center;
+    margin-bottom: 6px;
+    text-shadow: 1px 1px 2px rgba(107,15,26,0.2);
+  }
+
+  .section-divider {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    letter-spacing: 8px;
+  }
+
+  /* ===== TABLE OF CONTENTS ===== */
+  .toc-entry {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 0;
+    cursor: pointer;
+    transition: color 0.2s;
+    font-size: 0.95rem;
+  }
+
+  .toc-entry:hover .toc-name { color: var(--crimson); }
+
+  .toc-num {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.75rem;
+    min-width: 24px;
+  }
+
+  .toc-name {
+    flex: 1;
+    color: var(--ink);
+    font-style: italic;
+    transition: color 0.2s;
+  }
+
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted rgba(26,15,0,0.25);
+    margin: 0 6px 4px;
+  }
+
+  .toc-page {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+  }
+
+  /* ===== SPELLS ===== */
+  .spell-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .spell-card {
+    border: 1px solid rgba(184,134,11,0.35);
+    border-radius: 4px;
+    padding: 16px;
+    background: rgba(255,255,255,0.3);
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+
+  .spell-card::before {
+    content: '✦';
+    position: absolute;
+    top: -9px; left: 16px;
+    background: var(--parchment);
+    padding: 0 6px;
+    color: var(--gold);
+    font-size: 0.8rem;
+  }
+
+  .spell-card:hover { box-shadow: 0 4px 16px rgba(184,134,11,0.2); }
+
+  .spell-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--crimson);
+    margin-bottom: 6px;
+  }
+
+  .spell-meta {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .spell-body {
+    font-size: 0.88rem;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .spell-image {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 3px;
+    margin-top: 10px;
+    border: 1px solid rgba(184,134,11,0.3);
+    opacity: 0.85;
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 8px 18px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+
+  .btn:hover { background: rgba(184,134,11,0.15); color: var(--crimson); }
+  .btn-primary { background: rgba(107,15,26,0.08); border-color: var(--crimson); color: var(--crimson); }
+  .btn-primary:hover { background: rgba(107,15,26,0.2); }
+
+  /* ===== FORMS ===== */
+  .form-group { margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 5px;
+  }
+
+  input[type=text], input[type=file], textarea, select {
+    width: 100%;
+    background: rgba(255,255,255,0.4);
+    border: 1px solid rgba(184,134,11,0.4);
+    border-radius: 2px;
+    padding: 8px 10px;
+    font-family: 'IM Fell English', serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type=text]:focus, textarea:focus, select:focus {
+    border-color: var(--crimson);
+    background: rgba(255,255,255,0.6);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  select { cursor: pointer; }
+
+  .form-row { display: flex; gap: 12px; }
+  .form-row .form-group { flex: 1; }
+
+  /* ===== MOON PHASE ===== */
+  .moon-display {
+    text-align: center;
+    padding: 10px 0 20px;
+  }
+
+  .moon-symbol {
+    font-size: 5rem;
+    line-height: 1;
+    margin-bottom: 8px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(200,200,255,0.5));
+    animation: moonGlow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes moonGlow {
+    from { filter: drop-shadow(0 0 8px rgba(200,200,255,0.3)); }
+    to { filter: drop-shadow(0 0 20px rgba(200,200,255,0.7)); }
+  }
+
+  .moon-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--deep-purple);
+  }
+
+  .moon-date {
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    margin-top: 4px;
+  }
+
+  .moon-desc {
+    font-style: italic;
+    color: var(--ink);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin-top: 10px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .moon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .moon-mini {
+    text-align: center;
+    padding: 10px 6px;
+    border: 1px solid rgba(184,134,11,0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.2);
+  }
+
+  .moon-mini:hover { background: rgba(184,134,11,0.1); }
+  .moon-mini.current { border-color: var(--crimson); background: rgba(107,15,26,0.06); }
+
+  .moon-mini .symbol { font-size: 1.6rem; }
+  .moon-mini .m-name { font-family: 'Cinzel', serif; font-size: 0.55rem; color: var(--ink); margin-top: 4px; letter-spacing: 1px; }
+
+  .moon-correspondences {
+    margin-top: 20px;
+    border-top: 1px solid rgba(184,134,11,0.3);
+    padding-top: 16px;
+  }
+
+  .corr-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .corr-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .corr-tag {
+    background: rgba(107,15,26,0.08);
+    border: 1px solid rgba(107,15,26,0.2);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.78rem;
+    color: var(--crimson);
+    font-style: italic;
+  }
+
+  /* ===== TAROT ===== */
+  .tarot-spread {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .tarot-slot {
+    width: 100px;
+    min-height: 160px;
+    border: 1px dashed rgba(184,134,11,0.5);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    padding: 8px;
+  }
+
+  .tarot-slot:hover { border-color: var(--crimson); background: rgba(107,15,26,0.05); }
+
+  .tarot-slot.filled { border-style: solid; border-color: var(--gold); background: rgba(184,134,11,0.08); }
+
+  .tarot-pos-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    position: absolute;
+    top: 6px;
+  }
+
+  .tarot-card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    color: var(--crimson);
+    margin-top: 20px;
+    line-height: 1.3;
+  }
+
+  .tarot-card-symbol { font-size: 2rem; }
+  .tarot-card-meaning { font-size: 0.65rem; color: var(--ink); font-style: italic; margin-top: 4px; }
+
+  .tarot-reversed {
+    font-family: 'Cinzel', serif;
+    font-size: 0.5rem;
+    color: var(--deep-purple);
+    letter-spacing: 1px;
+  }
+
+  .spread-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    color: var(--ink);
+    opacity: 0.5;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .reading-notes {
+    width: 100%;
+    margin-top: 16px;
+    min-height: 80px;
+    border: 1px solid rgba(184,134,11,0.35);
+    background: rgba(255,255,255,0.3);
+    padding: 10px;
+    font-family: 'IM Fell English', serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    outline: none;
+    border-radius: 2px;
+    resize: vertical;
+  }
+
+  .reading-notes:focus { border-color: var(--crimson); }
+
+  /* ===== MODAL ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--parchment);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    border: 2px solid rgba(184,134,11,0.5);
+    border-radius: 6px;
+    padding: 28px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    position: relative;
+  }
+
+  .modal-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--crimson);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .modal-divider {
+    text-align: center;
+    color: var(--gold);
+    margin-bottom: 20px;
+    letter-spacing: 6px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px; right: 14px;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--gold);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .modal-close:hover { opacity: 1; }
+
+  /* Tarot deck modal */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .deck-card {
+    border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 4px;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.3);
+  }
+
+  .deck-card:hover { border-color: var(--crimson); background: rgba(107,15,26,0.08); }
+
+  .deck-card .ds { font-size: 1.4rem; }
+  .deck-card .dn { font-family: 'Cinzel', serif; font-size: 0.6rem; color: var(--ink); margin-top: 2px; }
+
+  .reversed-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  input[type=checkbox] { cursor: pointer; accent-color: var(--crimson); }
+
+  /* ===== INDEX ===== */
+  .index-section { margin-bottom: 20px; }
+
+  .index-letter {
+    font-family: 'Cinzel Decorative', serif;
+    color: var(--crimson);
+    font-size: 1rem;
+    border-bottom: 1px solid rgba(184,134,11,0.3);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+
+  .index-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .index-entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+    padding: 2px 0;
+  }
+
+  .index-entry:hover { color: var(--crimson); }
+  .index-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+  /* Decorative dropcap */
+  .dropcap {
+    float: left;
+    font-family: 'UnifrakturMaguntia', cursive;
+    font-size: 3.5rem;
+    line-height: 0.8;
+    color: var(--crimson);
+    margin-right: 6px;
+    margin-top: 4px;
+    text-shadow: 2px 2px 4px rgba(107,15,26,0.2);
+  }
+
+  /* Saved readings */
+  .reading-entry {
+    border: 1px solid rgba(184,134,11,0.25);
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  .reading-entry-date {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .reading-cards {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .reading-chip {
+    background: rgba(107,15,26,0.08);
+    border: 1px solid rgba(107,15,26,0.2);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.72rem;
+    color: var(--crimson);
+    font-family: 'Cinzel', serif;
+  }
+
+  .no-items {
+    text-align: center;
+    font-style: italic;
+    color: rgba(26,15,0,0.4);
+    font-size: 0.9rem;
+    padding: 20px 0;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Spell delete btn */
+  .spell-actions {
+    position: absolute;
+    top: 8px; right: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .spell-del, .spell-edit {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: color 0.2s;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.5px;
+    padding: 2px 4px;
+  }
+
+  .spell-edit { color: rgba(184,134,11,0.5); }
+  .spell-edit:hover { color: var(--gold); }
+  .spell-del { color: rgba(107,15,26,0.35); }
+  .spell-del:hover { color: var(--crimson); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .pages::after { left: 45px; }
+    .page-header, .content { padding-left: 48px; padding-right: 20px; }
+    .moon-grid { grid-template-columns: repeat(2, 1fr); }
+    .deck-grid { grid-template-columns: repeat(2, 1fr); }
+    .tarot-spread { gap: 8px; }
+    .tarot-slot { width: 80px; min-height: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="title">✦ Book of Shadows ✦</h1>
+
+<div class="book-wrap">
+  <div class="book">
+
+    <!-- Spine -->
+    <div class="spine">
+      <span class="spine-text">BOOK OF SHADOWS</span>
+    </div>
+
+    <!-- Pages -->
+    <div class="pages">
+      <div class="page-header">
+        <span class="page-header-title">Book of Shadows</span>
+        <span class="page-number" id="pageNum">Page I</span>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="toc" onclick="switchTab('toc')"><span class="tab-icon">📜</span> Contents</div>
+        <div class="tab" data-tab="spells" onclick="switchTab('spells')"><span class="tab-icon">🕯</span> Spells</div>
+        <div class="tab" data-tab="moon" onclick="switchTab('moon')"><span class="tab-icon">🌙</span> Moon</div>
+        <div class="tab" data-tab="tarot" onclick="switchTab('tarot')"><span class="tab-icon">🃏</span> Tarot</div>
+        <div class="tab" data-tab="oils" onclick="switchTab('oils')"><span class="tab-icon">🫙</span> Oils</div>
+        <div class="tab" data-tab="herbs" onclick="switchTab('herbs')"><span class="tab-icon">🌿</span> Herbs</div>
+        <div class="tab" data-tab="days" onclick="switchTab('days')"><span class="tab-icon">☀</span> Days</div>
+        <div class="tab" data-tab="sabbats" onclick="switchTab('sabbats')"><span class="tab-icon">🍂</span> Sabbats</div>
+        <div class="tab" data-tab="index" onclick="switchTab('index')"><span class="tab-icon">🔍</span> Index</div>
+      </div>
+
+      <div class="content" id="mainContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ============================
+// DATA STORE
+// ============================
+const DEFAULT_TYPES = ['Protection','Love','Abundance','Clarity & Focus','Banishing','Healing','Divination','Binding','Glamour','Manifestation','Other'];
+
+let data = JSON.parse(localStorage.getItem('bos_data') || 'null') || {
+  spells: [
+    {
+      id: 1, title: "Candle Clarity Spell", type: "Clarity & Focus",
+      moon: "Full Moon", ingredients: "White candle, rosemary, clear quartz",
+      instructions: "Light the white candle at midnight. Hold the quartz and speak your intention thrice. Allow the candle to burn for one hour while meditating on your goal. Bury the remnants at the base of a tree at dawn.",
+      image: null
+    }
+  ],
+  readings: [],
+  notes: {},
+  customTypes: [],
+  oils: [
+    { id: 1, name: "Lavender", properties: "Calming, purification, sleep, love, healing", uses: "Anoint candles for peace spells, add to bath for cleansing, wear for protection and to attract positive energy.", image: null },
+    { id: 2, name: "Frankincense", properties: "Purification, protection, spirituality, consecration", uses: "Burn or anoint ritual tools to consecrate and protect sacred space. Heightens spiritual awareness and deepens meditation.", image: null },
+    { id: 3, name: "Rose", properties: "Love, beauty, psychic ability, healing, luck", uses: "Anoint love spell candles and charms. Add to baths for self-love and attraction workings. Use on altar for heart-opening rituals.", image: null }
+  ],
+  herbs: [
+    { id: 1, name: "Rosemary", element: "Fire", planet: "Sun", properties: "Protection, purification, memory, love, healing", uses: "Burn as incense for cleansing, place under pillow for prophetic dreams, use in protection sachets.", image: null },
+    { id: 2, name: "Mugwort", element: "Earth", planet: "Moon", properties: "Psychic visions, astral travel, divination, dreams", uses: "Burn before divination to open the third eye. Place near scrying tools to enhance visions. Brew as tea for dream work.", image: null },
+    { id: 3, name: "Sage", element: "Air", planet: "Jupiter", properties: "Wisdom, purification, protection, longevity", uses: "Burn to cleanse and purify spaces of negative energy. Use in spells for wisdom and clarity of mind.", image: null }
+  ],
+  days: [
+    { id: 1, name: "Sunday", planet: "Sun", element: "Fire", color: "Gold & Yellow", crystals: "Citrine, Sunstone, Carnelian", herbs: "Chamomile, St. John's Wort, Sunflower", energy: "Success, abundance, vitality, confidence, solar magic, leadership and personal power workings.", image: null },
+    { id: 2, name: "Monday", planet: "Moon", element: "Water", color: "Silver & White", crystals: "Moonstone, Pearl, Selenite", herbs: "Jasmine, Mugwort, Willow", energy: "Intuition, dreams, the subconscious, feminine energy, psychic work, and emotional healing.", image: null },
+    { id: 3, name: "Tuesday", planet: "Mars", element: "Fire", color: "Red & Scarlet", crystals: "Garnet, Ruby, Bloodstone", herbs: "Ginger, Nettle, Dragon's Blood", energy: "Courage, strength, conflict, passion, protection, and overcoming obstacles.", image: null },
+    { id: 4, name: "Wednesday", planet: "Mercury", element: "Air", color: "Purple & Orange", crystals: "Fluorite, Agate, Aventurine", herbs: "Lavender, Dill, Fern", energy: "Communication, travel, knowledge, divination, wit, trickery, and all mercurial arts.", image: null },
+    { id: 5, name: "Thursday", planet: "Jupiter", element: "Fire", color: "Blue & Green", crystals: "Amethyst, Lapis Lazuli, Turquoise", herbs: "Sage, Nutmeg, Oak", energy: "Abundance, prosperity, expansion, legal matters, luck, and spiritual growth.", image: null },
+    { id: 6, name: "Friday", planet: "Venus", element: "Water", color: "Pink & Green", crystals: "Rose Quartz, Emerald, Malachite", herbs: "Rose, Yarrow, Myrtle", energy: "Love, beauty, pleasure, friendship, harmony, fertility, and artistic expression.", image: null },
+    { id: 7, name: "Saturday", planet: "Saturn", element: "Earth", color: "Black & Indigo", crystals: "Obsidian, Jet, Onyx", herbs: "Comfrey, Mullein, Myrrh", energy: "Banishing, binding, shadow work, endings, protection, discipline, and ancestral magic.", image: null }
+  ],
+  sabbats: [
+    { id:1, name:"Samhain", date:"October 31", type:"Cross-Quarter", season:"Autumn", colors:"Black, Orange, Purple", herbs:"Mugwort, Wormwood, Apple, Pumpkin", crystals:"Obsidian, Jet, Amethyst", deities:"Hecate, The Morrigan, Cernunnos", themes:"Ancestors, death, the veil between worlds, shadow work, divination, honouring the dead", rituals:"Dumb supper, ancestor altar, divination, releasing what no longer serves", image:null },
+    { id:2, name:"Yule", date:"December 21", type:"Solstice", season:"Winter", colors:"Red, Green, Gold, White", herbs:"Holly, Ivy, Mistletoe, Pine, Frankincense", crystals:"Ruby, Garnet, Clear Quartz", deities:"The Oak King, The Holly King, Odin", themes:"Rebirth of the sun, hope in darkness, stillness, reflection, the return of the light", rituals:"Yule log, candle lighting, gift giving, wassailing, carolling", image:null },
+    { id:3, name:"Imbolc", date:"February 1", type:"Cross-Quarter", season:"Late Winter", colors:"White, Red, Yellow", herbs:"Snowdrop, Angelica, Brigid's plant — Blackberry", crystals:"Amethyst, Garnet, Bloodstone", deities:"Brigid", themes:"First stirrings of spring, hearth, healing, creativity, inspiration, new beginnings", rituals:"Brigid's cross, candle blessing, spring cleaning of the hearth and altar", image:null },
+    { id:4, name:"Ostara", date:"March 20", type:"Equinox", season:"Spring", colors:"Pastel — Yellow, Green, Pink", herbs:"Jasmine, Rose, Violet, Daffodil", crystals:"Aquamarine, Rose Quartz, Moonstone", deities:"Eostre, Persephone, The Green Man", themes:"Balance, new life, fertility, renewal, growth, planting seeds of intention", rituals:"Egg decorating, seed planting, balance rituals, spring altar", image:null },
+    { id:5, name:"Beltane", date:"May 1", type:"Cross-Quarter", season:"Spring", colors:"Red, Pink, Green, White", herbs:"Hawthorn, Rose, Elderflower, Nettle", crystals:"Rose Quartz, Emerald, Carnelian", deities:"The Green Man, Freya, Bel", themes:"Fertility, passion, union, fire, vitality, the peak of spring energy", rituals:"Maypole, Bel-fire jumping, flower crowns, handfasting", image:null },
+    { id:6, name:"Litha", date:"June 21", type:"Solstice", season:"Summer", colors:"Gold, Yellow, Orange, White", herbs:"St. John's Wort, Lavender, Chamomile, Sunflower", crystals:"Citrine, Sunstone, Tiger's Eye", deities:"The Oak King, Lugh, Ra, Sol", themes:"Peak of solar power, abundance, strength, success, love, the sun at its height", rituals:"Bonfire, sun water, herb harvesting, celebrating abundance", image:null },
+    { id:7, name:"Lammas", date:"August 1", type:"Cross-Quarter", season:"Summer", colors:"Gold, Brown, Orange, Yellow", herbs:"Wheat, Corn, Sunflower, Heather", crystals:"Citrine, Peridot, Yellow Topaz", deities:"Lugh, Demeter, Ceres", themes:"First harvest, gratitude, sacrifice, the turning of the wheel, bread magic", rituals:"Bread baking, corn dollies, harvest altar, giving thanks", image:null },
+    { id:8, name:"Mabon", date:"September 22", type:"Equinox", season:"Autumn", colors:"Brown, Burgundy, Orange, Gold", herbs:"Apple, Thistle, Ivy, Oak", crystals:"Sapphire, Lapis Lazuli, Amber", deities:"Mabon, Persephone, Demeter, The Green Man", themes:"Second harvest, balance of light and dark, gratitude, preparation for winter, letting go", rituals:"Harvest feast, gratitude ritual, altar with autumn fruits and leaves", image:null }
+  ]
+};
+
+if (!data.customTypes) data.customTypes = [];
+if (!data.sabbats) data.sabbats = [];
+
+function allTypes() {
+  return [...new Set([...DEFAULT_TYPES, ...data.customTypes])].sort((a,b) => a.localeCompare(b));
+}
+
+function save() {
+  try { localStorage.setItem('bos_data', JSON.stringify(data)); } catch(e) {}
+}
+
+// ============================
+// MOON PHASE CALCULATION
+// ============================
+const MOON_PHASES = [
+  { name: "New Moon", symbol: "🌑", emoji: "🌑", desc: "A time for new beginnings, setting intentions, and planting seeds of desire. The veil is thin and manifestation magic is potent.", correspondences: ["new beginnings","silence","potential","dark magic","banishing"] },
+  { name: "Waxing Crescent", symbol: "🌒", emoji: "🌒", desc: "The moon grows in light. Draw things toward you — abundance, creativity, love, and growth magic flourish now.", correspondences: ["attraction","growth","creativity","hope","planning"] },
+  { name: "First Quarter", symbol: "🌓", emoji: "🌓", desc: "The time of decision and action. Break through obstacles and channel determination into your workings.", correspondences: ["action","courage","challenges","determination","strength"] },
+  { name: "Waxing Gibbous", symbol: "🌔", emoji: "🌔", desc: "Refine and perfect. Magic for health, healing, and the refinement of goals gains power under this moon.", correspondences: ["refinement","health","patience","adjustment","analysis"] },
+  { name: "Full Moon", symbol: "🌕", emoji: "🌕", desc: "The pinnacle of power. All magic is amplified. Divination, charging tools, and spells of all kinds reach their height.", correspondences: ["power","clarity","divination","gratitude","completion"] },
+  { name: "Waning Gibbous", symbol: "🌖", emoji: "🌖", desc: "Gratitude and release begin. Banish negativity, release bad habits, and give thanks for what the full moon revealed.", correspondences: ["release","banishing","gratitude","letting go","wisdom"] },
+  { name: "Last Quarter", symbol: "🌗", emoji: "🌗", desc: "The time of endings and reflection. Break bindings, undo harm, and prepare for the darkness ahead.", correspondences: ["endings","reflection","forgiveness","undoing","cleansing"] },
+  { name: "Waning Crescent", symbol: "🌘", emoji: "🌘", desc: "The dark moon approaches. Rest, retreat inward, shadow work, and deep intuition are favored.", correspondences: ["rest","shadow work","intuition","solitude","surrender"] }
+];
+
+function getMoonPhase(date = new Date()) {
+  const known = new Date(2000, 0, 6, 18, 14, 0);
+  const diff = date - known;
+  const days = diff / (1000 * 60 * 60 * 24);
+  const cycle = 29.53058867;
+  const phase = ((days % cycle) + cycle) % cycle;
+  const idx = Math.floor(phase / (cycle / 8)) % 8;
+  return { phase: MOON_PHASES[idx], dayInCycle: phase.toFixed(1) };
+}
+
+// ============================
+// TAROT DECK — Full 78 Cards
+// ============================
+const FULL_DECK = [
+  // Major Arcana
+  { name: "The Fool", suit: "Major", symbol: "🌬", meaning: "New beginnings, innocence, spontaneity" },
+  { name: "The Magician", suit: "Major", symbol: "🕯", meaning: "Willpower, skill, manifestation" },
+  { name: "The High Priestess", suit: "Major", symbol: "🌙", meaning: "Intuition, mystery, inner knowing" },
+  { name: "The Empress", suit: "Major", symbol: "🌿", meaning: "Fertility, abundance, nature" },
+  { name: "The Emperor", suit: "Major", symbol: "👑", meaning: "Authority, structure, stability" },
+  { name: "The Hierophant", suit: "Major", symbol: "🔑", meaning: "Tradition, institutions, spiritual wisdom" },
+  { name: "The Lovers", suit: "Major", symbol: "💞", meaning: "Love, union, choices, alignment" },
+  { name: "The Chariot", suit: "Major", symbol: "⚡", meaning: "Willpower, victory, control" },
+  { name: "Strength", suit: "Major", symbol: "🦁", meaning: "Courage, patience, inner strength" },
+  { name: "The Hermit", suit: "Major", symbol: "🏮", meaning: "Solitude, inner guidance, introspection" },
+  { name: "Wheel of Fortune", suit: "Major", symbol: "☸", meaning: "Cycles, destiny, turning points" },
+  { name: "Justice", suit: "Major", symbol: "⚖", meaning: "Balance, truth, cause and effect" },
+  { name: "The Hanged Man", suit: "Major", symbol: "🌀", meaning: "Suspension, new perspective, surrender" },
+  { name: "Death", suit: "Major", symbol: "🌑", meaning: "Transformation, endings, transition" },
+  { name: "Temperance", suit: "Major", symbol: "🌊", meaning: "Balance, patience, moderation" },
+  { name: "The Devil", suit: "Major", symbol: "🔗", meaning: "Bondage, materialism, shadow self" },
+  { name: "The Tower", suit: "Major", symbol: "🌩", meaning: "Upheaval, revelation, sudden change" },
+  { name: "The Star", suit: "Major", symbol: "⭐", meaning: "Hope, inspiration, serenity" },
+  { name: "The Moon", suit: "Major", symbol: "🌕", meaning: "Illusion, fear, the subconscious" },
+  { name: "The Sun", suit: "Major", symbol: "☀", meaning: "Joy, success, vitality, clarity" },
+  { name: "Judgement", suit: "Major", symbol: "📯", meaning: "Rebirth, absolution, awakening" },
+  { name: "The World", suit: "Major", symbol: "🌍", meaning: "Completion, integration, wholeness" },
+  // Wands
+  { name: "Ace of Wands", suit: "Wands", symbol: "🔥", meaning: "New creative spark, inspiration, potential" },
+  { name: "Two of Wands", suit: "Wands", symbol: "🔥", meaning: "Planning, future vision, discovery" },
+  { name: "Three of Wands", suit: "Wands", symbol: "🔥", meaning: "Expansion, foresight, overseas opportunity" },
+  { name: "Four of Wands", suit: "Wands", symbol: "🔥", meaning: "Celebration, harmony, homecoming" },
+  { name: "Five of Wands", suit: "Wands", symbol: "🔥", meaning: "Conflict, competition, tension" },
+  { name: "Six of Wands", suit: "Wands", symbol: "🔥", meaning: "Victory, public recognition, progress" },
+  { name: "Seven of Wands", suit: "Wands", symbol: "🔥", meaning: "Perseverance, defensiveness, challenge" },
+  { name: "Eight of Wands", suit: "Wands", symbol: "🔥", meaning: "Speed, swift action, air travel" },
+  { name: "Nine of Wands", suit: "Wands", symbol: "🔥", meaning: "Resilience, courage, persistence" },
+  { name: "Ten of Wands", suit: "Wands", symbol: "🔥", meaning: "Burden, extra responsibility, hard work" },
+  { name: "Page of Wands", suit: "Wands", symbol: "🔥", meaning: "Exploration, excitement, free spirit" },
+  { name: "Knight of Wands", suit: "Wands", symbol: "🔥", meaning: "Energy, passion, adventure, impulsiveness" },
+  { name: "Queen of Wands", suit: "Wands", symbol: "🔥", meaning: "Courage, confidence, determination" },
+  { name: "King of Wands", suit: "Wands", symbol: "🔥", meaning: "Natural leader, vision, entrepreneur" },
+  // Cups
+  { name: "Ace of Cups", suit: "Cups", symbol: "💧", meaning: "New love, compassion, creativity" },
+  { name: "Two of Cups", suit: "Cups", symbol: "💧", meaning: "Unified love, partnership, attraction" },
+  { name: "Three of Cups", suit: "Cups", symbol: "💧", meaning: "Celebration, friendship, creativity" },
+  { name: "Four of Cups", suit: "Cups", symbol: "💧", meaning: "Meditation, contemplation, apathy" },
+  { name: "Five of Cups", suit: "Cups", symbol: "💧", meaning: "Loss, grief, disappointment, regret" },
+  { name: "Six of Cups", suit: "Cups", symbol: "💧", meaning: "Nostalgia, childhood, innocence, joy" },
+  { name: "Seven of Cups", suit: "Cups", symbol: "💧", meaning: "Fantasy, illusion, wishful thinking" },
+  { name: "Eight of Cups", suit: "Cups", symbol: "💧", meaning: "Disappointment, abandonment, withdrawal" },
+  { name: "Nine of Cups", suit: "Cups", symbol: "💧", meaning: "Contentment, satisfaction, emotional stability" },
+  { name: "Ten of Cups", suit: "Cups", symbol: "💧", meaning: "Divine love, blissful relationships, harmony" },
+  { name: "Page of Cups", suit: "Cups", symbol: "💧", meaning: "Creative opportunities, curiosity, possibility" },
+  { name: "Knight of Cups", suit: "Cups", symbol: "💧", meaning: "Romance, charm, imagination, beauty" },
+  { name: "Queen of Cups", suit: "Cups", symbol: "💧", meaning: "Compassion, calm, comfort, intuition" },
+  { name: "King of Cups", suit: "Cups", symbol: "💧", meaning: "Emotional balance, generosity, diplomacy" },
+  // Swords
+  { name: "Ace of Swords", suit: "Swords", symbol: "🌬", meaning: "Clarity, breakthroughs, new ideas" },
+  { name: "Two of Swords", suit: "Swords", symbol: "🌬", meaning: "Difficult decisions, indecision, stalemate" },
+  { name: "Three of Swords", suit: "Swords", symbol: "🌬", meaning: "Heartbreak, sorrow, grief, hurt" },
+  { name: "Four of Swords", suit: "Swords", symbol: "🌬", meaning: "Rest, restoration, contemplation" },
+  { name: "Five of Swords", suit: "Swords", symbol: "🌬", meaning: "Conflict, defeat, win at all costs" },
+  { name: "Six of Swords", suit: "Swords", symbol: "🌬", meaning: "Transition, change, rite of passage" },
+  { name: "Seven of Swords", suit: "Swords", symbol: "🌬", meaning: "Betrayal, deception, getting away with it" },
+  { name: "Eight of Swords", suit: "Swords", symbol: "🌬", meaning: "Imprisonment, entrapment, self-victimisation" },
+  { name: "Nine of Swords", suit: "Swords", symbol: "🌬", meaning: "Anxiety, worry, fear, depression" },
+  { name: "Ten of Swords", suit: "Swords", symbol: "🌬", meaning: "Painful endings, deep wounds, crisis" },
+  { name: "Page of Swords", suit: "Swords", symbol: "🌬", meaning: "Curious, restless, mentally agile" },
+  { name: "Knight of Swords", suit: "Swords", symbol: "🌬", meaning: "Ambition, action, driven, fast-thinking" },
+  { name: "Queen of Swords", suit: "Swords", symbol: "🌬", meaning: "Independent, unbiased, clear boundaries" },
+  { name: "King of Swords", suit: "Swords", symbol: "🌬", meaning: "Mental clarity, intellectual power, truth" },
+  // Pentacles
+  { name: "Ace of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "New financial opportunity, manifestation" },
+  { name: "Two of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Balance, adaptability, time management" },
+  { name: "Three of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Teamwork, collaboration, learning" },
+  { name: "Four of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Saving, security, conservatism" },
+  { name: "Five of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Hardship, loss, isolation, worry" },
+  { name: "Six of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Generosity, charity, giving and receiving" },
+  { name: "Seven of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Long-term view, sustainable results" },
+  { name: "Eight of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Apprenticeship, repetition, mastery" },
+  { name: "Nine of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Abundance, luxury, self-sufficiency" },
+  { name: "Ten of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Wealth, financial security, long-term success" },
+  { name: "Page of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Manifestation, financial opportunity, new skills" },
+  { name: "Knight of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Hard work, routine, dependability" },
+  { name: "Queen of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Practical, homely, nurturing, down-to-earth" },
+  { name: "King of Pentacles", suit: "Pentacles", symbol: "🌱", meaning: "Abundance, prosperity, security, ambition" },
+];
+
+const SUIT_ICONS = { Major: "✦", Wands: "🔥", Cups: "💧", Swords: "🌬", Pentacles: "🌱" };
+let pickerSuit = "Major";
+
+const SPREADS = [
+  { name: "Three Card", positions: ["Past", "Present", "Future"] },
+  { name: "Celtic Cross", positions: ["Situation","Challenge","Foundation","Past","Crowning","Future","Self","Environment","Hopes","Outcome"] },
+  { name: "Mind Body Spirit", positions: ["Mind","Body","Spirit"] },
+  { name: "Year Ahead", positions: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"] }
+];
+
+let currentSpread = SPREADS[0];
+let spreadCards = [];
+let activeSlot = -1;
+
+// ============================
+// TABS
+// ============================
+const pages = { toc: 'I', spells: 'II', moon: 'III', tarot: 'IV', oils: 'V', herbs: 'VI', days: 'VII', sabbats: 'VIII', index: 'IX' };
+let currentTab = 'toc';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('pageNum').textContent = 'Page ' + pages[tab];
+  renderContent();
+}
+
+function renderContent() {
+  const el = document.getElementById('mainContent');
+  switch(currentTab) {
+    case 'toc': el.innerHTML = renderTOC(); break;
+    case 'spells': el.innerHTML = renderSpells(); break;
+    case 'moon': el.innerHTML = renderMoon(); break;
+    case 'tarot': el.innerHTML = renderTarot(); break;
+    case 'oils': el.innerHTML = renderOils(); break;
+    case 'herbs': el.innerHTML = renderHerbs(); break;
+    case 'days': el.innerHTML = renderDays(); break;
+    case 'sabbats': el.innerHTML = renderSabbats(); break;
+    case 'index': el.innerHTML = renderIndex(); break;
+  }
+}
+
+// ============================
+// TABLE OF CONTENTS
+// ============================
+function renderTOC() {
+  return `
+    <div class="section-title">Table of Contents</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <p style="font-style:italic;font-size:0.88rem;color:rgba(26,15,0,0.6);text-align:center;margin-bottom:20px">
+      <span class="dropcap">W</span>ithin these pages lies the collected wisdom, workings, and wanderings of the practitioner. Let your heart be your guide.
+    </p>
+    ${[
+      { num: 'I', name: 'Table of Contents', page: 'I', tab: 'toc' },
+      { num: 'II', name: 'Spells & Workings', page: 'II', tab: 'spells' },
+      { num: 'III', name: 'Moon Phases & Correspondences', page: 'III', tab: 'moon' },
+      { num: 'IV', name: 'Tarot Readings', page: 'IV', tab: 'tarot' },
+      { num: 'V', name: 'Magical Oils', page: 'V', tab: 'oils' },
+      { num: 'VI', name: 'Herb Meanings', page: 'VI', tab: 'herbs' },
+      { num: 'VII', name: 'Days of the Week', page: 'VII', tab: 'days' },
+      { num: 'VIII', name: 'Wheel of the Year', page: 'VIII', tab: 'sabbats' },
+      { num: 'IX', name: 'Index', page: 'IX', tab: 'index' }
+    ].map(e => `
+      <div class="toc-entry" onclick="switchTab('${e.tab}')">
+        <span class="toc-num">${e.num}.</span>
+        <span class="toc-name">${e.name}</span>
+        <span class="toc-dots"></span>
+        <span class="toc-page">${e.page}</span>
+      </div>
+    `).join('')}
+    <div style="margin-top:24px;border-top:1px solid rgba(184,134,11,0.3);padding-top:16px">
+      <div class="corr-title">SPELLS IN THIS VOLUME</div>
+      ${data.spells.length === 0 ? '<p class="no-items">No spells recorded yet.</p>' :
+        data.spells.map((s,i) => `
+          <div class="toc-entry" onclick="switchTab('spells')">
+            <span class="toc-num" style="color:rgba(26,15,0,0.4);font-size:0.7rem">${i+1}.</span>
+            <span class="toc-name">${s.title}</span>
+            <span class="toc-dots"></span>
+            <span class="toc-page" style="color:rgba(26,15,0,0.4);font-size:0.68rem">${s.type}</span>
+          </div>
+        `).join('')
+      }
+    </div>
+  `;
+}
+
+// ============================
+// SPELLS
+// ============================
+let spellFilter = 'All';
+
+function renderSpells() {
+  const types = ['All', ...allTypes()];
+  const filtered = spellFilter === 'All' ? data.spells : data.spells.filter(s => s.type === spellFilter);
+  return `
+    <div class="section-title">Spells & Workings</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="openAddSpell()">✦ Add New Spell</button>
+      <button class="btn" onclick="openManageCategories()">⚙ Categories</button>
+    </div>
+    <div style="display:flex;gap:0;border-bottom:1px solid rgba(184,134,11,0.25);margin-bottom:16px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap">
+      ${types.map(t => `
+        <div onclick="setSpellFilter('${t.replace(/'/g, "&#39;")}')" style="
+          padding:6px 12px;font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:1px;
+          cursor:pointer;white-space:nowrap;flex-shrink:0;
+          border-bottom:2px solid ${ t===spellFilter ? 'var(--crimson)' : 'transparent'};
+          color:${ t===spellFilter ? 'var(--crimson)' : 'rgba(26,15,0,0.45)'};
+          background:${ t===spellFilter ? 'rgba(107,15,26,0.06)' : 'transparent'};
+          transition:all 0.15s;
+        ">${t.toUpperCase()}</div>
+      `).join('')}
+    </div>
+    <div class="spell-list">
+      ${filtered.length === 0 ? `<p class="no-items">${data.spells.length === 0 ? 'Your grimoire awaits its first spell...' : 'No spells in this category.'}</p>` :
+        filtered.map((s) => {
+          const i = data.spells.indexOf(s);
+          return `
+          <div class="spell-card">
+            <div class="spell-actions">
+              <button class="spell-edit" onclick="openEditSpell(${i})" title="Edit">✎ Edit</button>
+              <button class="spell-del" onclick="deleteSpell(${i})" title="Remove">✕</button>
+            </div>
+            <div class="spell-title">✦ ${s.title}</div>
+            <div class="spell-meta">${s.type} · ${s.moon}</div>
+            ${s.ingredients ? `<div style="font-size:0.78rem;color:var(--gold);margin-bottom:6px;font-style:italic">🌿 ${s.ingredients}</div>` : ''}
+            <div class="spell-body">${s.instructions}</div>
+            ${s.image ? `<img src="${s.image}" class="spell-image" alt="Spell image">` : ''}
+          </div>`;
+        }).join('')
+      }
+    </div>
+  `;
+}
+
+function setSpellFilter(type) {
+  spellFilter = type;
+  renderContent();
+}
+
+function openManageCategories() {
+  function catHTML() {
+    return `
+      <div class="modal-title">Spell Categories</div>
+      <div class="modal-divider">✦ ✧ ✦</div>
+      <div style="margin-bottom:14px">
+        <div class="corr-title" style="text-align:left;margin-bottom:8px">DEFAULT CATEGORIES</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${DEFAULT_TYPES.map(t => `<span class="corr-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div class="corr-title" style="text-align:left;margin-bottom:8px">YOUR CUSTOM CATEGORIES</div>
+        ${data.customTypes.length === 0 ? '<p style="font-size:0.8rem;font-style:italic;color:rgba(26,15,0,0.4)">None added yet.</p>' :
+          data.customTypes.map((t,i) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(184,134,11,0.15)">
+              <span style="font-size:0.88rem;font-style:italic">${t}</span>
+              <button onclick="deleteCategory(${i})" style="background:none;border:none;color:rgba(107,15,26,0.4);cursor:pointer;font-size:0.85rem;transition:color 0.2s" onmouseover="this.style.color='var(--crimson)'" onmouseout="this.style.color='rgba(107,15,26,0.4)'">✕</button>
+            </div>
+          `).join('')
+        }
+      </div>
+      <div class="form-group" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:0">
+        <div style="flex:1">
+          <label>NEW CATEGORY</label>
+          <input type="text" id="newCatInput" placeholder="e.g. Weather Magic..." onkeydown="if(event.key==='Enter')addCategory()">
+        </div>
+        <button class="btn btn-primary" onclick="addCategory()" style="white-space:nowrap;margin-bottom:0">✦ Add</button>
+      </div>
+    `;
+  }
+  document.getElementById('modalContent').innerHTML = catHTML();
+  openModal();
+}
+
+function addCategory() {
+  const input = document.getElementById('newCatInput');
+  const val = input.value.trim();
+  if (!val) return;
+  if (allTypes().map(t=>t.toLowerCase()).includes(val.toLowerCase())) {
+    input.value = '';
+    return;
+  }
+  data.customTypes.push(val);
+  save();
+  document.getElementById('modalContent').innerHTML = '';
+  openManageCategories();
+}
+
+function deleteCategory(i) {
+  const removed = data.customTypes[i];
+  data.customTypes.splice(i, 1);
+  // Reset any spells using deleted category to 'Other'
+  data.spells.forEach(s => { if (s.type === removed) s.type = 'Other'; });
+  save();
+  document.getElementById('modalContent').innerHTML = '';
+  openManageCategories();
+}
+
+function openAddSpell() {
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-title">Record a Spell</div>
+    <div class="modal-divider">✦ ✧ ✦</div>
+    <div class="form-group">
+      <label>Spell Name</label>
+      <input type="text" id="sTitle" placeholder="Name your working...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="sType">
+          ${allTypes().map(t => `<option>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Best Moon Phase</label>
+        <select id="sMoon">
+          ${MOON_PHASES.map(m => `<option>${m.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ingredients & Tools</label>
+      <input type="text" id="sIngr" placeholder="Candles, herbs, crystals...">
+    </div>
+    <div class="form-group">
+      <label>Instructions</label>
+      <textarea id="sInstr" placeholder="Write your working in full..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Sigil or Image (optional)</label>
+      <input type="file" id="sImg" accept="image/*" onchange="previewImg(this)">
+      <img id="sImgPreview" style="display:none;width:100%;max-height:120px;object-fit:cover;margin-top:8px;border-radius:3px;border:1px solid rgba(184,134,11,0.3)">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveSpell()">✦ Record in Grimoire</button>
+  `;
+  openModal();
+}
+
+function previewImg(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('sImgPreview');
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function saveSpell() {
+  const title = document.getElementById('sTitle').value.trim();
+  if (!title) { alert('Please name your spell.'); return; }
+  const imgEl = document.getElementById('sImgPreview');
+  data.spells.push({
+    id: Date.now(),
+    title,
+    type: document.getElementById('sType').value,
+    moon: document.getElementById('sMoon').value,
+    ingredients: document.getElementById('sIngr').value.trim(),
+    instructions: document.getElementById('sInstr').value.trim(),
+    image: imgEl.style.display !== 'none' ? imgEl.src : null
+  });
+  save();
+  closeModal();
+  renderContent();
+}
+
+let editingIndex = -1;
+
+function openEditSpell(i) {
+  editingIndex = i;
+  const s = data.spells[i];
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-title">Revise a Spell</div>
+    <div class="modal-divider">✦ ✧ ✦</div>
+    <div class="form-group">
+      <label>Spell Name</label>
+      <input type="text" id="sTitle">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="sType">
+          ${allTypes().map(t => `<option>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Best Moon Phase</label>
+        <select id="sMoon">
+          ${MOON_PHASES.map(m => `<option>${m.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ingredients & Tools</label>
+      <input type="text" id="sIngr">
+    </div>
+    <div class="form-group">
+      <label>Instructions</label>
+      <textarea id="sInstr"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Sigil or Image (optional)</label>
+      <input type="file" id="sImg" accept="image/*" onchange="previewImg(this)">
+      <img id="sImgPreview" style="display:none;width:100%;max-height:120px;object-fit:cover;margin-top:8px;border-radius:3px;border:1px solid rgba(184,134,11,0.3)">
+      <button class="btn" id="sImgClear" style="margin-top:6px;font-size:0.6rem;display:none" onclick="clearEditImg()">✕ Remove Image</button>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveEditSpell()">✦ Save Changes</button>
+  `;
+
+  // Safely populate fields via JS — no risk of breaking HTML with special chars
+  document.getElementById('sTitle').value = s.title || '';
+  document.getElementById('sType').value = s.type || allTypes()[0];
+  document.getElementById('sMoon').value = s.moon || MOON_PHASES[0].name;
+  document.getElementById('sIngr').value = s.ingredients || '';
+  document.getElementById('sInstr').value = s.instructions || '';
+  if (s.image) {
+    const prev = document.getElementById('sImgPreview');
+    prev.src = s.image;
+    prev.style.display = 'block';
+    document.getElementById('sImgClear').style.display = 'inline-block';
+  }
+
+  openModal();
+}
+
+function clearEditImg() {
+  const prev = document.getElementById('sImgPreview');
+  prev.src = '';
+  prev.style.display = 'none';
+}
+
+function saveEditSpell() {
+  const i = editingIndex;
+  const title = document.getElementById('sTitle').value.trim();
+  if (!title) { alert('Please name your spell.'); return; }
+  const imgEl = document.getElementById('sImgPreview');
+  data.spells[i] = {
+    ...data.spells[i],
+    title,
+    type: document.getElementById('sType').value,
+    moon: document.getElementById('sMoon').value,
+    ingredients: document.getElementById('sIngr').value.trim(),
+    instructions: document.getElementById('sInstr').value.trim(),
+    image: imgEl.style.display !== 'none' && imgEl.src ? imgEl.src : null
+  };
+  save();
+  closeModal();
+  renderContent();
+}
+
+
+function deleteSpell(i) {
+  if (confirm('Remove this spell from your grimoire?')) {
+    data.spells.splice(i, 1);
+    save();
+    renderContent();
+  }
+}
+
+// ============================
+// MOON
+// ============================
+function renderMoon() {
+  const now = new Date();
+  const { phase, dayInCycle } = getMoonPhase(now);
+  const currentIdx = MOON_PHASES.findIndex(m => m.name === phase.name);
+  return `
+    <div class="section-title">Moon Phase Almanac</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <div class="moon-display">
+      <span class="moon-symbol">${phase.symbol}</span>
+      <div class="moon-name">${phase.name}</div>
+      <div class="moon-date">${now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · Day ${dayInCycle} of cycle</div>
+      <p class="moon-desc">${phase.desc}</p>
+    </div>
+    <div class="moon-grid">
+      ${MOON_PHASES.map((m, i) => `
+        <div class="moon-mini ${i === currentIdx ? 'current' : ''}" onclick="showMoonInfo(${i})">
+          <div class="symbol">${m.symbol}</div>
+          <div class="m-name">${m.name.toUpperCase()}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="moon-correspondences">
+      <div class="corr-title">CURRENT CORRESPONDENCES</div>
+      <div class="corr-list">
+        ${phase.correspondences.map(c => `<span class="corr-tag">${c}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:20px;border-top:1px solid rgba(184,134,11,0.3);padding-top:16px">
+      <div class="corr-title">MOON NOTES</div>
+      <textarea class="reading-notes" placeholder="Record your lunar observations here..." id="moonNotes" onchange="saveMoonNote()">${data.notes.moon || ''}</textarea>
+    </div>
+  `;
+}
+
+function saveMoonNote() {
+  data.notes.moon = document.getElementById('moonNotes').value;
+  save();
+}
+
+function showMoonInfo(i) {
+  const m = MOON_PHASES[i];
+  document.getElementById('modalContent').innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:4rem;margin-bottom:10px;filter:drop-shadow(0 0 12px rgba(200,200,255,0.5))">${m.symbol}</div>
+      <div class="modal-title">${m.name}</div>
+      <div class="modal-divider">✦ ✧ ✦</div>
+      <p style="font-style:italic;font-size:0.9rem;color:var(--ink);line-height:1.7;margin-bottom:16px">${m.desc}</p>
+      <div class="corr-title">CORRESPONDENCES</div>
+      <div class="corr-list" style="margin-top:8px">${m.correspondences.map(c=>`<span class="corr-tag">${c}</span>`).join('')}</div>
+    </div>
+  `;
+  openModal();
+}
+
+// ============================
+// TAROT
+// ============================
+function renderTarot() {
+  spreadCards = spreadCards.length === currentSpread.positions.length ? spreadCards : new Array(currentSpread.positions.length).fill(null);
+  return `
+    <div class="section-title">Tarot Readings</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <div class="actions-row" style="align-items:center">
+      <div class="form-group" style="margin:0;flex:1">
+        <select onchange="changeSpread(this.value)" style="font-size:0.75rem;padding:6px 8px">
+          ${SPREADS.map((s,i) => `<option value="${i}" ${currentSpread.name===s.name?'selected':''}>${s.name} Spread</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn" onclick="clearSpread()">Clear</button>
+      <button class="btn btn-primary" onclick="saveReading()">Save Reading</button>
+    </div>
+    <div class="tarot-spread" id="tarotSpread">
+      ${currentSpread.positions.map((pos, i) => `
+        <div>
+          <div class="tarot-slot ${spreadCards[i] ? 'filled' : ''}" onclick="openCardPicker(${i})">
+            <span class="tarot-pos-label">${pos}</span>
+            ${spreadCards[i] ? `
+              <div class="tarot-card-symbol">${spreadCards[i].symbol}</div>
+              <div class="tarot-card-name">${spreadCards[i].name}</div>
+              ${spreadCards[i].reversed ? '<div class="tarot-reversed">↕ REVERSED</div>' : ''}
+              <div class="tarot-card-meaning">${spreadCards[i].meaning}</div>
+            ` : `<span style="font-size:0.7rem;color:rgba(26,15,0,0.3);font-style:italic;margin-top:16px">tap to draw</span>`}
+          </div>
+          <div class="spread-label">${pos}</div>
+        </div>
+      `).join('')}
+    </div>
+    <textarea class="reading-notes" placeholder="Record your interpretation and insights..." id="tarotNotes" onchange="saveTarotNote()">${data.notes.tarot || ''}</textarea>
+    ${data.readings.length > 0 ? `
+      <div style="margin-top:20px;border-top:1px solid rgba(184,134,11,0.3);padding-top:16px">
+        <div class="corr-title">PAST READINGS</div>
+        ${data.readings.slice(-5).reverse().map(r => `
+          <div class="reading-entry">
+            <div class="reading-entry-date">✦ ${r.date} · ${r.spread}</div>
+            <div class="reading-cards">${r.cards.map(c=>c?`<span class="reading-chip">${c.symbol} ${c.name}${c.reversed?' ↕':''}</span>`:'').join('')}</div>
+            ${r.notes ? `<div style="font-size:0.8rem;font-style:italic;color:rgba(26,15,0,0.6)">${r.notes}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function changeSpread(i) {
+  currentSpread = SPREADS[i];
+  spreadCards = new Array(currentSpread.positions.length).fill(null);
+  renderContent();
+}
+
+function clearSpread() {
+  spreadCards = new Array(currentSpread.positions.length).fill(null);
+  renderContent();
+}
+
+function openCardPicker(slotIndex) {
+  activeSlot = slotIndex;
+  pickerSuit = "Major";
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-title">Draw a Card</div>
+    <div class="modal-divider">✦ ✧ ✦</div>
+    <div class="reversed-toggle">
+      <input type="checkbox" id="revToggle">
+      <label for="revToggle" style="display:inline;margin:0;font-size:0.65rem">Draw reversed</label>
+    </div>
+    <div id="suitTabs" style="display:flex;gap:0;border-bottom:1px solid rgba(184,134,11,0.3);margin-bottom:10px;overflow-x:auto;scrollbar-width:none"></div>
+    <div id="deckGrid" class="deck-grid" style="max-height:260px;overflow-y:auto"></div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="drawRandom()">✦ Draw at Random from Full Deck</button>
+  `;
+  renderPickerSuits();
+  renderPickerCards();
+  openModal();
+}
+
+function renderPickerSuits() {
+  const suits = ["Major","Wands","Cups","Swords","Pentacles"];
+  document.getElementById('suitTabs').innerHTML = suits.map(s => `
+    <div onclick="switchPickerSuit('${s}')" style="
+      padding:7px 12px;font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:1px;
+      cursor:pointer;white-space:nowrap;border-bottom:2px solid ${s===pickerSuit?'var(--crimson)':'transparent'};
+      color:${s===pickerSuit?'var(--crimson)':'rgba(26,15,0,0.5)'};
+      background:${s===pickerSuit?'rgba(107,15,26,0.06)':'transparent'};
+      transition:all 0.15s;
+    ">${SUIT_ICONS[s]} ${s.toUpperCase()}</div>
+  `).join('');
+}
+
+function renderPickerCards() {
+  const cards = FULL_DECK.filter(c => c.suit === pickerSuit);
+  document.getElementById('deckGrid').innerHTML = cards.map((c) => {
+    const globalIdx = FULL_DECK.indexOf(c);
+    return `
+      <div class="deck-card" onclick="selectCard(${globalIdx})">
+        <div class="ds">${c.symbol}</div>
+        <div class="dn">${c.name}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function switchPickerSuit(suit) {
+  pickerSuit = suit;
+  renderPickerSuits();
+  renderPickerCards();
+}
+
+function selectCard(cardIdx) {
+  const rev = document.getElementById('revToggle')?.checked || false;
+  spreadCards[activeSlot] = { ...FULL_DECK[cardIdx], reversed: rev };
+  closeModal();
+  renderContent();
+}
+
+function drawRandom() {
+  const rev = document.getElementById('revToggle')?.checked || false;
+  const cardIdx = Math.floor(Math.random() * FULL_DECK.length);
+  spreadCards[activeSlot] = { ...FULL_DECK[cardIdx], reversed: rev };
+  closeModal();
+  renderContent();
+}
+
+function saveReading() {
+  const cards = spreadCards.filter(Boolean);
+  if (cards.length === 0) { alert('Draw at least one card first.'); return; }
+  data.readings.push({
+    date: new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
+    spread: currentSpread.name,
+    cards: [...spreadCards],
+    notes: data.notes.tarot || ''
+  });
+  save();
+  renderContent();
+}
+
+function saveTarotNote() {
+  data.notes.tarot = document.getElementById('tarotNotes').value;
+  save();
+}
+
+function renderIndex() {
+  const entries = [];
+
+  data.spells.forEach(s => {
+    if (!s.title) return;
+    entries.push({ letter: s.title[0].toUpperCase(), text: s.title, tab: 'spells', type: 'spell' });
+    if (s.type) entries.push({ letter: s.type[0].toUpperCase(), text: s.type + ' (category)', tab: 'spells', type: 'category' });
+  });
+
+  MOON_PHASES.forEach(m => {
+    entries.push({ letter: m.name[0].toUpperCase(), text: m.name, tab: 'moon', type: 'moon' });
+  });
+
+  data.oils.forEach(o => {
+    if (o.name) entries.push({ letter: o.name[0].toUpperCase(), text: o.name, tab: 'oils', type: 'oil' });
+  });
+
+  data.herbs.forEach(h => {
+    if (h.name) entries.push({ letter: h.name[0].toUpperCase(), text: h.name, tab: 'herbs', type: 'herb' });
+  });
+
+  data.days.forEach(d => {
+    if (d.name) entries.push({ letter: d.name[0].toUpperCase(), text: d.name, tab: 'days', type: 'day' });
+  });
+
+  data.sabbats.forEach(s => {
+    if (s.name) entries.push({ letter: s.name[0].toUpperCase(), text: s.name, tab: 'sabbats', type: 'sabbat' });
+  });
+
+  FULL_DECK.forEach(c => {
+    // Strip leading articles/ranks to get the meaningful first letter
+    const stripped = c.name
+      .replace(/^(The|Ace|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Page|Knight|Queen|King) of /i, '')
+      .replace(/^The /, '');
+    const letter = (stripped[0] || c.name[0]).toUpperCase();
+    entries.push({ letter, text: c.name, tab: 'tarot', type: c.suit === 'Major' ? 'major' : c.suit.toLowerCase() });
+  });
+
+  const byLetter = {};
+  entries.forEach(e => {
+    if (!byLetter[e.letter]) byLetter[e.letter] = [];
+    if (!byLetter[e.letter].find(x => x.text === e.text))
+      byLetter[e.letter].push(e);
+  });
+
+  const letters = Object.keys(byLetter).sort();
+
+  return `
+    <div class="section-title">Index</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    ${letters.map(l => `
+      <div class="index-section">
+        <div class="index-letter">${l}</div>
+        <div class="index-entries">
+          ${byLetter[l].map(e => `
+            <div class="index-entry" onclick="switchTab('${e.tab}')">
+              <span class="index-dot"></span>
+              <span>${e.text}</span>
+              <span style="margin-left:auto;font-family:'Cinzel',serif;font-size:0.6rem;color:var(--gold);letter-spacing:1px">${e.type.toUpperCase()}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ============================
+// OILS
+// ============================
+if (!data.oils) data.oils = [];
+if (!data.herbs) data.herbs = [];
+if (!data.days) data.days = [
+  { id:1,name:"Sunday",planet:"Sun",element:"Fire",color:"Gold & Yellow",crystals:"Citrine, Sunstone, Carnelian",herbs:"Chamomile, St. John's Wort, Sunflower",energy:"Success, abundance, vitality, confidence, solar magic, leadership and personal power workings.",image:null},
+  { id:2,name:"Monday",planet:"Moon",element:"Water",color:"Silver & White",crystals:"Moonstone, Pearl, Selenite",herbs:"Jasmine, Mugwort, Willow",energy:"Intuition, dreams, the subconscious, feminine energy, psychic work, and emotional healing.",image:null},
+  { id:3,name:"Tuesday",planet:"Mars",element:"Fire",color:"Red & Scarlet",crystals:"Garnet, Ruby, Bloodstone",herbs:"Ginger, Nettle, Dragon's Blood",energy:"Courage, strength, conflict, passion, protection, and overcoming obstacles.",image:null},
+  { id:4,name:"Wednesday",planet:"Mercury",element:"Air",color:"Purple & Orange",crystals:"Fluorite, Agate, Aventurine",herbs:"Lavender, Dill, Fern",energy:"Communication, travel, knowledge, divination, wit, trickery, and all mercurial arts.",image:null},
+  { id:5,name:"Thursday",planet:"Jupiter",element:"Fire",color:"Blue & Green",crystals:"Amethyst, Lapis Lazuli, Turquoise",herbs:"Sage, Nutmeg, Oak",energy:"Abundance, prosperity, expansion, legal matters, luck, and spiritual growth.",image:null},
+  { id:6,name:"Friday",planet:"Venus",element:"Water",color:"Pink & Green",crystals:"Rose Quartz, Emerald, Malachite",herbs:"Rose, Yarrow, Myrtle",energy:"Love, beauty, pleasure, friendship, harmony, fertility, and artistic expression.",image:null},
+  { id:7,name:"Saturday",planet:"Saturn",element:"Earth",color:"Black & Indigo",crystals:"Obsidian, Jet, Onyx",herbs:"Comfrey, Mullein, Myrrh",energy:"Banishing, binding, shadow work, endings, protection, discipline, and ancestral magic.",image:null}
+];
+
+function renderGridSection(title, icon, items, sectionKey, addFn, editFn, delFn, cardFn) {
+  return `
+    <div class="section-title">${title}</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="${addFn}()">✦ Add ${icon}</button>
+    </div>
+    <div class="spell-list">
+      ${items.length === 0 ? `<p class="no-items">Nothing recorded yet...</p>` :
+        items.map((item, i) => cardFn(item, i)).join('')}
+    </div>
+  `;
+}
+
+function entryCard(item, i, fields, editFn, delFn) {
+  return `
+    <div class="spell-card">
+      <div class="spell-actions">
+        <button class="spell-edit" onclick="${editFn}(${i})">✎ Edit</button>
+        <button class="spell-del" onclick="${delFn}(${i})">✕</button>
+      </div>
+      <div class="spell-title">✦ ${item.name}</div>
+      ${fields.map(f => item[f.key] ? `
+        <div style="font-size:0.78rem;margin-bottom:4px">
+          <span style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--gold);letter-spacing:1px">${f.label.toUpperCase()} · </span>
+          <span style="font-style:italic;color:var(--ink)">${item[f.key]}</span>
+        </div>` : '').join('')}
+      ${item.image ? `<img src="${item.image}" class="spell-image" alt="${item.name}">` : ''}
+    </div>`;
+}
+
+// --- OILS ---
+function renderOils() {
+  return renderGridSection('Magical Oils', 'Oil', data.oils, 'oils', 'openAddOil', 'openEditOil', 'deleteOil',
+    (item, i) => entryCard(item, i,
+      [{key:'properties',label:'Properties'},{key:'uses',label:'Uses'}],
+      'openEditOil','deleteOil'));
+}
+
+function openAddOil() { openEntryModal('Add Magical Oil', null, 'oil',
+  [{id:'name',label:'Oil Name',type:'text',placeholder:'e.g. Patchouli...'},
+   {id:'properties',label:'Magical Properties',type:'text',placeholder:'e.g. Grounding, prosperity...'},
+   {id:'uses',label:'Uses & Application',type:'textarea',placeholder:'How to use this oil in workings...'}],
+  'saveNewOil'); }
+
+function saveNewOil() {
+  const name = document.getElementById('en_name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  data.oils.push({ id: Date.now(), name,
+    properties: document.getElementById('en_properties').value.trim(),
+    uses: document.getElementById('en_uses').value.trim(),
+    image: getModalImg() });
+  save(); closeModal(); renderContent();
+}
+
+function openEditOil(i) { openEntryModal('Edit Magical Oil', data.oils[i], 'oil',
+  [{id:'name',label:'Oil Name',type:'text'},
+   {id:'properties',label:'Magical Properties',type:'text'},
+   {id:'uses',label:'Uses & Application',type:'textarea'}],
+  'saveEditOil', i); }
+
+function saveEditOil() {
+  const i = editingIndex;
+  const name = document.getElementById('en_name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  data.oils[i] = { ...data.oils[i], name,
+    properties: document.getElementById('en_properties').value.trim(),
+    uses: document.getElementById('en_uses').value.trim(),
+    image: getModalImg() || data.oils[i].image };
+  save(); closeModal(); renderContent();
+}
+
+function deleteOil(i) {
+  if (confirm('Remove this oil entry?')) { data.oils.splice(i,1); save(); renderContent(); }
+}
+
+// --- HERBS ---
+function renderHerbs() {
+  return renderGridSection('Herb Meanings', 'Herb', data.herbs, 'herbs', 'openAddHerb', 'openEditHerb', 'deleteHerb',
+    (item, i) => entryCard(item, i,
+      [{key:'element',label:'Element'},{key:'planet',label:'Planet'},{key:'properties',label:'Properties'},{key:'uses',label:'Uses'}],
+      'openEditHerb','deleteHerb'));
+}
+
+function openAddHerb() { openEntryModal('Add Herb', null, 'herb',
+  [{id:'name',label:'Herb Name',type:'text',placeholder:'e.g. Mugwort...'},
+   {id:'element',label:'Element',type:'text',placeholder:'e.g. Earth, Fire, Water, Air...'},
+   {id:'planet',label:'Ruling Planet',type:'text',placeholder:'e.g. Moon, Venus...'},
+   {id:'properties',label:'Magical Properties',type:'text',placeholder:'e.g. Psychic vision, protection...'},
+   {id:'uses',label:'Uses & Workings',type:'textarea',placeholder:'How to use this herb...'}],
+  'saveNewHerb'); }
+
+function saveNewHerb() {
+  const name = document.getElementById('en_name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  data.herbs.push({ id: Date.now(), name,
+    element: document.getElementById('en_element').value.trim(),
+    planet: document.getElementById('en_planet').value.trim(),
+    properties: document.getElementById('en_properties').value.trim(),
+    uses: document.getElementById('en_uses').value.trim(),
+    image: getModalImg() });
+  save(); closeModal(); renderContent();
+}
+
+function openEditHerb(i) { openEntryModal('Edit Herb', data.herbs[i], 'herb',
+  [{id:'name',label:'Herb Name',type:'text'},
+   {id:'element',label:'Element',type:'text'},
+   {id:'planet',label:'Ruling Planet',type:'text'},
+   {id:'properties',label:'Magical Properties',type:'text'},
+   {id:'uses',label:'Uses & Workings',type:'textarea'}],
+  'saveEditHerb', i); }
+
+function saveEditHerb() {
+  const i = editingIndex;
+  const name = document.getElementById('en_name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  data.herbs[i] = { ...data.herbs[i], name,
+    element: document.getElementById('en_element').value.trim(),
+    planet: document.getElementById('en_planet').value.trim(),
+    properties: document.getElementById('en_properties').value.trim(),
+    uses: document.getElementById('en_uses').value.trim(),
+    image: getModalImg() || data.herbs[i].image };
+  save(); closeModal(); renderContent();
+}
+
+function deleteHerb(i) {
+  if (confirm('Remove this herb entry?')) { data.herbs.splice(i,1); save(); renderContent(); }
+}
+
+// --- DAYS ---
+function renderDays() {
+  return `
+    <div class="section-title">Days of the Week</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <div class="spell-list">
+      ${data.days.map((item, i) => `
+        <div class="spell-card">
+          <div class="spell-actions">
+            <button class="spell-edit" onclick="openEditDay(${i})">✎ Edit</button>
+          </div>
+          <div class="spell-title">✦ ${item.name}</div>
+          <div class="spell-meta">${item.planet} · ${item.element}</div>
+          ${item.color ? `<div style="font-size:0.78rem;margin-bottom:4px"><span style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--gold);letter-spacing:1px">COLOR · </span><span style="font-style:italic">${item.color}</span></div>` : ''}
+          ${item.crystals ? `<div style="font-size:0.78rem;margin-bottom:4px"><span style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--gold);letter-spacing:1px">CRYSTALS · </span><span style="font-style:italic">${item.crystals}</span></div>` : ''}
+          ${item.herbs ? `<div style="font-size:0.78rem;margin-bottom:4px"><span style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--gold);letter-spacing:1px">HERBS · </span><span style="font-style:italic">${item.herbs}</span></div>` : ''}
+          ${item.energy ? `<div style="font-size:0.85rem;margin-top:6px;color:var(--ink);line-height:1.6">${item.energy}</div>` : ''}
+          ${item.image ? `<img src="${item.image}" class="spell-image" alt="${item.name}">` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+function openEditDay(i) { openEntryModal('Edit Day', data.days[i], 'day',
+  [{id:'planet',label:'Ruling Planet',type:'text'},
+   {id:'element',label:'Element',type:'text'},
+   {id:'color',label:'Colors',type:'text'},
+   {id:'crystals',label:'Crystals',type:'text'},
+   {id:'herbs',label:'Herbs',type:'text'},
+   {id:'energy',label:'Magical Energy',type:'textarea'}],
+  'saveEditDay', i, true); }
+
+function saveEditDay() {
+  const i = editingIndex;
+  data.days[i] = { ...data.days[i],
+    planet: document.getElementById('en_planet').value.trim(),
+    element: document.getElementById('en_element').value.trim(),
+    color: document.getElementById('en_color').value.trim(),
+    crystals: document.getElementById('en_crystals').value.trim(),
+    herbs: document.getElementById('en_herbs').value.trim(),
+    energy: document.getElementById('en_energy').value.trim(),
+    image: getModalImg() || data.days[i].image };
+  save(); closeModal(); renderContent();
+}
+
+// --- SHARED ENTRY MODAL ---
+function openEntryModal(title, existing, kind, fields, saveFn, idx, noName) {
+  if (idx !== undefined) editingIndex = idx;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-title">${title}</div>
+    <div class="modal-divider">✦ ✧ ✦</div>
+    ${noName ? '' : `<div class="form-group"><label>Name</label><input type="text" id="en_name" placeholder=""></div>`}
+    ${fields.map(f => `
+      <div class="form-group">
+        <label>${f.label}</label>
+        ${f.type === 'textarea'
+          ? `<textarea id="en_${f.id}" placeholder="${f.placeholder||''}"></textarea>`
+          : `<input type="text" id="en_${f.id}" placeholder="${f.placeholder||''}">`}
+      </div>`).join('')}
+    <div class="form-group">
+      <label>Image (optional)</label>
+      <input type="file" id="en_img" accept="image/*" onchange="previewEntryImg(this)">
+      <img id="en_img_preview" style="display:none;width:100%;max-height:120px;object-fit:cover;margin-top:8px;border-radius:3px;border:1px solid rgba(184,134,11,0.3)">
+      <button class="btn" id="en_img_clear" style="display:none;margin-top:6px;font-size:0.6rem" onclick="clearEntryImg()">✕ Remove Image</button>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="${saveFn}()">✦ Save</button>
+  `;
+  // Populate fields safely via JS
+  if (!noName && existing && existing.name) document.getElementById('en_name').value = existing.name;
+  fields.forEach(f => {
+    const el = document.getElementById('en_' + f.id);
+    if (el && existing && existing[f.id]) el.value = existing[f.id];
+  });
+  if (existing && existing.image) {
+    const prev = document.getElementById('en_img_preview');
+    prev.src = existing.image; prev.style.display = 'block';
+    document.getElementById('en_img_clear').style.display = 'inline-block';
+  }
+  openModal();
+}
+
+function previewEntryImg(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('en_img_preview');
+      prev.src = e.target.result; prev.style.display = 'block';
+      document.getElementById('en_img_clear').style.display = 'inline-block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function clearEntryImg() {
+  const prev = document.getElementById('en_img_preview');
+  prev.src = ''; prev.style.display = 'none';
+  document.getElementById('en_img_clear').style.display = 'none';
+}
+
+function getModalImg() {
+  const prev = document.getElementById('en_img_preview');
+  return (prev && prev.style.display !== 'none' && prev.src) ? prev.src : null;
+}
+
+// --- SABBATS ---
+function renderSabbats() {
+  const typeColors = { 'Solstice':'rgba(184,134,11,0.15)', 'Equinox':'rgba(45,100,45,0.12)', 'Cross-Quarter':'rgba(107,15,26,0.08)' };
+  const typeLabels = { 'Solstice':'☀ Solstice', 'Equinox':'⚖ Equinox', 'Cross-Quarter':'✦ Cross-Quarter' };
+  return `
+    <div class="section-title">Wheel of the Year</div>
+    <div class="section-divider">✦ ✧ ✦</div>
+    <p style="text-align:center;font-style:italic;font-size:0.85rem;color:rgba(26,15,0,0.55);margin-bottom:20px;line-height:1.7">
+      The eight sabbats mark the turning of the sacred wheel — four solar festivals and four cross-quarter days celebrating the cycles of life, death, and rebirth.
+    </p>
+    <div class="spell-list">
+      ${data.sabbats.map((s, i) => `
+        <div class="spell-card" style="background:${typeColors[s.type]||'rgba(255,255,255,0.2)'}">
+          <div class="spell-actions">
+            <button class="spell-edit" onclick="openEditSabbat(${i})">✎ Edit</button>
+          </div>
+          <div class="spell-title">✦ ${s.name}</div>
+          <div class="spell-meta">${s.date} · ${s.season}</div>
+          <div style="display:inline-block;font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:1.5px;color:var(--gold);border:1px solid rgba(184,134,11,0.3);padding:2px 8px;border-radius:10px;margin-bottom:10px">${typeLabels[s.type]||s.type}</div>
+          ${s.themes ? `<div style="font-size:0.85rem;color:var(--ink);line-height:1.65;margin-bottom:8px;font-style:italic">${s.themes}</div>` : ''}
+          ${[
+            {label:'COLORS', key:'colors'},
+            {label:'HERBS', key:'herbs'},
+            {label:'CRYSTALS', key:'crystals'},
+            {label:'DEITIES', key:'deities'},
+            {label:'RITUALS', key:'rituals'}
+          ].filter(f => s[f.key]).map(f => `
+            <div style="font-size:0.78rem;margin-bottom:4px">
+              <span style="font-family:'Cinzel',serif;font-size:0.6rem;color:var(--gold);letter-spacing:1px">${f.label} · </span>
+              <span style="color:var(--ink)">${s[f.key]}</span>
+            </div>`).join('')}
+          ${s.image ? `<img src="${s.image}" class="spell-image" alt="${s.name}">` : ''}
+        </div>`).join('')}
+    </div>`;
+}
+
+function openEditSabbat(i) {
+  openEntryModal('Edit Sabbat', data.sabbats[i], 'sabbat',
+    [{id:'date',    label:'Date / Approx. Date', type:'text'},
+     {id:'type',    label:'Type (Solstice / Equinox / Cross-Quarter)', type:'text'},
+     {id:'season',  label:'Season', type:'text'},
+     {id:'themes',  label:'Themes', type:'textarea'},
+     {id:'colors',  label:'Colors', type:'text'},
+     {id:'herbs',   label:'Herbs & Plants', type:'text'},
+     {id:'crystals',label:'Crystals', type:'text'},
+     {id:'deities', label:'Associated Deities', type:'text'},
+     {id:'rituals', label:'Rituals & Traditions', type:'textarea'}],
+    'saveEditSabbat', i, true);   // true = no name field (name is fixed)
+}
+
+function saveEditSabbat() {
+  const i = editingIndex;
+  data.sabbats[i] = {
+    ...data.sabbats[i],
+    date:     document.getElementById('en_date').value.trim(),
+    type:     document.getElementById('en_type').value.trim(),
+    season:   document.getElementById('en_season').value.trim(),
+    themes:   document.getElementById('en_themes').value.trim(),
+    colors:   document.getElementById('en_colors').value.trim(),
+    herbs:    document.getElementById('en_herbs').value.trim(),
+    crystals: document.getElementById('en_crystals').value.trim(),
+    deities:  document.getElementById('en_deities').value.trim(),
+    rituals:  document.getElementById('en_rituals').value.trim(),
+    image:    getModalImg() || data.sabbats[i].image
+  };
+  save(); closeModal(); renderContent();
+}
+
+// ============================
+// MODAL
+// ============================
+function openModal() {
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+// ============================
+// INIT
+// ============================
+renderContent();
+</script>
+</body>
+</html>
